@@ -20,4 +20,4 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Deploy to GCP
-        run: gcloud run deploy YOUR_SERVICE_NAME --source . --region us-central1 --allow-unauthenticated
+        run: gcloud run deploy Smart Food Planner --source . --region us-central1 --allow-unauthenticated
