@@ -109,3 +109,7 @@ def create_meal_plan(req: MealPlanRequest):
     response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
     return {"plan": response.text}
 
+@app.get("/health")
+def health_check():
+    return {"status": "healthy", "service": "smart-ingredient-planner"}
+
