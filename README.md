@@ -23,6 +23,12 @@ A Unit Final project for the Modern Technology online course. The **"Smart" Ingr
 * **AI Integration:** Google Gemini API (`google-genai` / `gemini-2.5-flash`)
 * **Containerization & Deployment:** Docker & Google Cloud Run
 
+## Sprint 2: Production Ready
+
+- **Automated Testing (`test_app.py`):** Runs `pytest` on every push and pull request via GitHub Actions to catch bugs before deployment.
+- **CI/CD Deployment (`.github/workflows/deploy.yml`):** Automatically builds and deploys container updates to Google Cloud Run when changes are merged to `main` and all tests pass.
+- **Health Checks & Safe Rollbacks (`/health`):** New Cloud Run revisions are deployed with `--no-traffic` using a canary tag, verified against the `/health` endpoint, and only receive production traffic if healthy—preventing broken builds from taking down the live app.
+
 ## Project Structure
 
 ```text
