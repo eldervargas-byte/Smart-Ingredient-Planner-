@@ -29,4 +29,88 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
+
+name: Sprint 2 CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    name: Run Automated Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest httpx
+
+      - name: Run pytest
+        run: pytest -v
+
+  deploy:
+    name: Deploy to Cloud Run with Safe Rollback
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy new revision without routing traffic yet
+        id: deploy
+        run: |
+          gcloud run deploy smart-ingredient-planner \
+            --source . \
+            --region us-central1 \
+            --platform managed \
+            --allow-unauthenticated \
+            --no-traffic \
+            --tag canary \
+            --set-env-vars GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+
+      - name: Verify health check & shift traffic (or rollback safely)
+        run: |
+          CANARY_URL=$(gcloud run services describe smart-ingredient-planner \
+            --region us-central1 \
+            --format="value(status.traffic[?tag=='canary'].url)")
+          
+          echo "Testing canary URL: $CANARY_URL/health"
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$CANARY_URL/health")
+          
+          if [ "$STATUS" -eq 200 ]; then
+            echo "Health check passed! Shifting 100% traffic to latest revision."
+            gcloud run services update-traffic smart-ingredient-planner \
+              --region us-central1 \
+              --to-latest
+          else
+            echo "Health check failed (HTTP $STATUS). Keeping previous stable revision active."
+            exit 1
+          fi
+
     
