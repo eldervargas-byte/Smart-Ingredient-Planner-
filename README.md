@@ -33,11 +33,13 @@ A Unit Final project for the Modern Technology online course. The **"Smart" Ingr
 
 ```text
 Smart-Ingredient-Planner-/
+├── .github/workflows/ # CI/CD automated testing & Cloud Run deployment
 ├── Dockerfile          # Container configuration for Cloud Run
 ├── README.md           # Project documentation
 ├── index.html          # Frontend UI (Auth, Home, Pantry, Budget, Meal Planner)
 ├── main.py             # FastAPI backend & Gemini AI integration
-└── requirements.txt    # Python dependencies
+├── requirements.txt    # Python dependencies
+└── test_app.py         # Pytest automated test suite
 ```
 
 ## Getting Started
@@ -46,7 +48,7 @@ Smart-Ingredient-Planner-/
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/eldervargas-byte/Smart-Ingredient-Planner-.git
    cd Smart-Ingredient-Planner-
    ```
 
